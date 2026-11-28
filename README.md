@@ -32,13 +32,14 @@ Or `docker compose up` (the image is built and smoke-tested in CI). Put your own
 ## Tests and evaluation
 ```bash
 pip install -r requirements-dev.txt
-pytest -q            # 17 tests: chunking, ranking, API, web page, own-text mode, limits, error paths, mocked LLM call
+pytest -q            # 20 tests: chunking, ranking, API, web page, own-text mode, limits, error paths, mocked LLM call
 python eval/run_eval.py
 ```
-Result on the bundled sample (4 short documents, 10 hand-written questions): **hit@3 = 1.0, MRR = 1.0**.
+Result on the bundled sample (4 short documents, 10 hand-written questions): **hit@3 = 0.9, MRR = 0.9**. The one miss is "How do I make a database backup?": the passage says "Backups are made with pg_dump" and never uses the word "database", so the relevance rule below rejects it. The service prefers saying "not found" to showing a wrong passage.
 
 ## Limits (honest)
-- The evaluation set is tiny and the sample corpus is easy, so 1.0 only shows the pipeline works. It is not a benchmark. Test it on your own documents before trusting it.
+- Relevance rule: a passage is used only if it contains at least 60 % of the question's distinct words (after removing common words and folding plurals). This stops one shared word ("key", "does") from returning an unrelated passage, but it also rejects correct passages that use different words. It is a simple rule, not a trained one.
+- The evaluation set is tiny and the sample corpus is easy, so the score only shows the pipeline works. It is not a benchmark. Test it on your own documents before trusting it.
 - BM25 matches words, not meaning: paraphrases with no shared words can be missed. Next step: add an embedding retriever and compare both with the same eval script.
 - The OpenAI-compatible generator is tested with a mocked HTTP transport only, not against a live model.
 - No authentication and no persistent upload: the bundled documents are loaded at start, and your own text lives only for one request.

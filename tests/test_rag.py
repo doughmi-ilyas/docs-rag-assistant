@@ -122,3 +122,21 @@ def test_extractive_answer_drops_sentences_that_only_share_a_stray_word(client):
     body = client.post("/ask", json={"question": "How do I undo a published commit?"}).json()
     assert "revert" in body["answer"]
     assert "movable pointer" not in body["answer"]
+
+
+def test_question_about_something_the_documents_do_not_cover_says_so(client):
+    # "key" and "does" used to be enough to return an unrelated git passage.
+    for q in ["What does a foreign key do?", "How do I protect an endpoint in FastAPI?"]:
+        body = client.post("/ask", json={"question": q}).json()
+        assert body["grounded"] is False and body["sources"] == [], q
+
+
+def test_sources_only_list_passages_that_cover_the_question(client):
+    body = client.post("/ask", json={"question": "How do I undo a published commit?"}).json()
+    assert [s["heading"] for s in body["sources"]] == ["Undoing things"]
+
+
+def test_plural_and_singular_match():
+    from app.retriever import tokenize
+    assert tokenize("commits") == tokenize("commit")
+    assert tokenize("status") == ["status"]
