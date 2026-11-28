@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from .llm import Generator, generator_from_env
@@ -36,6 +37,10 @@ def create_app(docs_dir: Path = DOCS_DIR, generator: Generator | None = None) ->
     app = FastAPI(title="docs-rag-assistant", version="0.1.0")
     index = build_index(docs_dir)
     gen = generator or generator_from_env()
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/docs")
 
     @app.get("/health")
     def health():
