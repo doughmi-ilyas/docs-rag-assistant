@@ -1,0 +1,12 @@
+[
+ {"q": "How do I undo a commit that was already published?", "source": "git.md"},
+ {"q": "What does git stash do?", "source": "git.md"},
+ {"q": "Why put dependency installation before copying source in a Dockerfile?", "source": "docker.md"},
+ {"q": "How do I start an API and its database together?", "source": "docker.md"},
+ {"q": "How can I check whether a query uses an index?", "source": "postgres.md"},
+ {"q": "How do I cancel a transaction?", "source": "postgres.md"},
+ {"q": "How do I test routes without starting a server?", "source": "fastapi.md"},
+ {"q": "What status does a failed validation return?", "source": "fastapi.md"},
+ {"q": "How do I make a database backup?", "source": "postgres.md"},
+ {"q": "Where is the interactive API documentation?", "source": "fastapi.md"}
+]
