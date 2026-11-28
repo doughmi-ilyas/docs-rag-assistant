@@ -35,7 +35,7 @@ pip install -r requirements-dev.txt
 pytest -q            # 20 tests: chunking, ranking, API, web page, own-text mode, limits, error paths, mocked LLM call
 python eval/run_eval.py
 ```
-Result on the bundled sample (4 short documents, 10 hand-written questions): **hit@3 = 0.9, MRR = 0.9**. The one miss is "How do I make a database backup?": the passage says "Backups are made with pg_dump" and never uses the word "database", so the relevance rule below rejects it. The service prefers saying "not found" to showing a wrong passage..
+Result on the bundled sample (4 short documents, 10 hand-written questions): **hit@3 = 0.9, MRR = 0.9**. The one miss is "How do I make a database backup?": the passage says "Backups are made with pg_dump" and never uses the word "database", so the relevance rule below rejects it. The service prefers saying "not found" to showing a wrong passage.
 
 ## Limits (honest)
 - Relevance rule: a passage is used only if it contains at least 60 % of the question's distinct words (after removing common words and folding plurals). This stops one shared word ("key", "does") from returning an unrelated passage, but it also rejects correct passages that use different words. It is a simple rule, not a trained one.
