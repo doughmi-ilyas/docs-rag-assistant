@@ -2,6 +2,8 @@
 
 A small FastAPI service that answers questions **from your own markdown documents** and shows the passages it used, so every answer can be checked.
 
+**Live demo:** <https://docs-rag-assistant.dockhosting.cloud/docs> (hosted on DockHosting, sample documents only; try `POST /ask`).
+
 ## Why
 Chat models invent answers. This service retrieves the relevant passages first, answers only from them, and says "I could not find this in the documents" when nothing matches.
 
