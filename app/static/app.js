@@ -134,4 +134,8 @@
       $("docs").appendChild(li);
     });
   }).catch(() => {});
+
+  // Shareable link: /?q=How do I undo a published commit?
+  const shared = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 500);
+  if (shared.length >= 3) ask(shared);
 })();
