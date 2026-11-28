@@ -83,3 +83,36 @@ def test_openai_compat_generator_with_mock_transport():
 def test_retrieval_quality_floor():
     res = evaluate(k=3)
     assert res["hit@3"] >= 0.8, res
+
+
+def test_root_serves_the_web_ui(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+
+
+def test_documents_lists_bundled_files(client):
+    names = {d["name"] for d in client.get("/documents").json()}
+    assert {"git.md", "docker.md"} <= names
+
+
+def test_ask_over_visitor_documents_only(client):
+    doc = {"name": "mine.md", "text": "# Pets\nMy cat Miso sleeps on the red sofa every afternoon."}
+    body = client.post("/ask", json={"question": "Where does Miso sleep?", "documents": [doc]}).json()
+    assert body["grounded"] and body["sources"][0]["source"] == "mine.md"
+    # the bundled documents are not searched when the visitor brings their own
+    other = client.post("/ask", json={"question": "How do I undo a published commit?", "documents": [doc]}).json()
+    assert other["grounded"] is False
+
+
+def test_visitor_documents_are_bounded(client):
+    big = {"name": "big.md", "text": "x" * 50_001}
+    assert client.post("/ask", json={"question": "valid question", "documents": [big]}).status_code == 422
+    many = [{"name": f"{i}.md", "text": "a b c"} for i in range(6)]
+    assert client.post("/ask", json={"question": "valid question", "documents": many}).status_code == 422
+
+
+def test_visitor_documents_are_not_kept(client):
+    doc = {"name": "mine.md", "text": "# Pets\nMy cat Miso sleeps on the red sofa."}
+    client.post("/ask", json={"question": "Where does Miso sleep?", "documents": [doc]})
+    after = client.post("/ask", json={"question": "Where does Miso sleep?"}).json()
+    assert all(src["source"] != "mine.md" for src in after["sources"])
