@@ -60,3 +60,5 @@ main{flex:1;min-height:0;height:auto}
 #log{padding:14px}
 form{padding:10px 14px 14px}
 .q{max-width:92%}}
+input[type=file]{width:100%;margin-top:8px;color:var(--muted);font-size:13px}
+input[type=file]::file-selector-button{font:inherit;color:var(--text);background:#222735;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-right:8px;cursor:pointer}
