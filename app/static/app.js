@@ -13,7 +13,7 @@
 
   function highlight(node, text, terms) {
     // Build <mark> nodes with textContent only: document text is never parsed as HTML.
-    const re = terms.length ? new RegExp("(" + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi") : null;
+    const re = terms.length ? new RegExp("\\b(" + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi") : null;
     if (!re) { node.textContent = text; return; }
     text.split(re).forEach((part, i) => {
       if (i % 2 === 1) node.appendChild(el("mark", "", part));
