@@ -116,3 +116,9 @@ def test_visitor_documents_are_not_kept(client):
     client.post("/ask", json={"question": "Where does Miso sleep?", "documents": [doc]})
     after = client.post("/ask", json={"question": "Where does Miso sleep?"}).json()
     assert all(src["source"] != "mine.md" for src in after["sources"])
+
+
+def test_extractive_answer_drops_sentences_that_only_share_a_stray_word(client):
+    body = client.post("/ask", json={"question": "How do I undo a published commit?"}).json()
+    assert "revert" in body["answer"]
+    assert "movable pointer" not in body["answer"]

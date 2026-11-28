@@ -28,7 +28,12 @@ class ExtractiveGenerator:
                 if overlap:
                     best.append((overlap * 10 - rank, s.strip()))
         best.sort(reverse=True)
-        return " ".join(s for _, s in best[:2])
+        if not best:
+            return ""
+        # Drop sentences that only share a stray word with the question.
+        strongest = best[0][0] // 10
+        keep = [s for score, s in best if score // 10 >= max(1, (strongest + 1) // 2)]
+        return " ".join(keep[:2])
 
 
 class OpenAICompatGenerator:
