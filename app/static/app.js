@@ -76,7 +76,16 @@
 
   async function ask(q) {
     const extra = ownDocs();
-    if (extra && extra.error) { addQuestion(q); renderError(addPending(), extra.error); return; }
+    if (extra && extra.error) {
+      // Nothing to search yet: tell the visitor where to fix it, keep the question in the box.
+      const hint = $("own-hint");
+      hint.textContent = extra.error;
+      hint.hidden = false;
+      $("own-text").focus();
+      input.value = q;
+      return;
+    }
+    $("own-hint").hidden = true;
     addQuestion(q);
     const box = addPending();
     send.disabled = true;
@@ -118,6 +127,7 @@
     if (f.size > 50000) { alert("Please choose a file under 50 KB."); e.target.value = ""; return; }
     $("own-name").value = f.name.slice(0, 80);
     $("own-text").value = await f.text();
+    $("own-hint").hidden = true;
   });
 
   EXAMPLES.forEach((q) => {
