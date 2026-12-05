@@ -21,18 +21,18 @@ class ExtractiveGenerator:
         from .retriever import tokenize
 
         q = set(tokenize(question))
-        best: list[tuple[int, str]] = []
+        best: list[tuple[int, int, str]] = []
         for rank, h in enumerate(hits[:2]):
             for s in re.split(r"(?<=[.!?])\s+", h.chunk.text):
                 overlap = len(q & set(tokenize(s)))
                 if overlap:
-                    best.append((overlap * 10 - rank, s.strip()))
+                    best.append((overlap, -rank, s.strip()))
         best.sort(reverse=True)
         if not best:
             return ""
         # Drop sentences that only share a stray word with the question.
-        strongest = best[0][0] // 10
-        keep = [s for score, s in best if score // 10 >= max(1, (strongest + 1) // 2)]
+        strongest = best[0][0]
+        keep = [s for overlap, _, s in best if overlap >= max(1, (strongest + 1) // 2)]
         return " ".join(keep[:2])
 
 

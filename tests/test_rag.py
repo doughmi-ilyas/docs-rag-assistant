@@ -140,3 +140,24 @@ def test_plural_and_singular_match():
     from app.retriever import tokenize
     assert tokenize("commits") == tokenize("commit")
     assert tokenize("status") == ["status"]
+
+
+def test_negation_words_are_kept_as_tokens():
+    assert tokenize("do not undo") == ["not", "undo"]
+
+
+def test_question_with_not_is_not_answered_by_the_opposite_advice(client):
+    body = client.post("/ask", json={"question": "How do I not undo a published commit?"}).json()
+    assert body["grounded"] is False
+
+
+def test_second_passage_sentence_with_half_the_overlap_is_kept():
+    import inspect
+
+    from app.chunking import Chunk
+    from app.retriever import Hit
+    fields = [f for f in inspect.signature(Chunk).parameters]
+    mk = lambda t: Chunk(**{f: (t if f == "text" else "h" if f == "heading" else "d.md" if f == "source" else 0 if f in ("index", "position") else "id1") for f in fields})
+    hits = [Hit(mk("alpha beta gamma delta."), 2.0), Hit(mk("alpha beta."), 1.0)]
+    out = ExtractiveGenerator().generate("alpha beta gamma delta", hits)
+    assert "alpha beta." in out
