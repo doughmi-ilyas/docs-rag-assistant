@@ -10,7 +10,7 @@ from .chunking import Chunk
 
 _TOKEN = re.compile(r"[a-z0-9àâçéèêëîïôûùüÿœ]+")
 STOPWORDS = frozenset(
-    ["the", "a", "an", "of", "to", "in", "is", "are", "and", "or", "for", "on", "with", "by", "it", "this", "that", "as", "at", "be", "from", "how", "what", "do", "does", "did", "i", "you", "my", "me", "can", "could", "should", "would", "which", "when", "where", "who", "why", "there", "about", "if", "so", "not", "no", "i", "make", "made", "up", "mon", "ma", "mes", "comment", "quoi", "faire", "le", "la", "les", "un", "une", "des", "de", "du", "et", "en", "est", "pour", "sur", "dans", "que", "qui", "par", "au", "aux", "ce"]
+    ["the", "a", "an", "of", "to", "in", "is", "are", "and", "or", "for", "on", "with", "by", "it", "this", "that", "as", "at", "be", "from", "how", "what", "do", "does", "did", "i", "you", "my", "me", "can", "could", "should", "would", "which", "when", "where", "who", "why", "there", "about", "if", "so", "make", "made", "up", "mon", "ma", "mes", "comment", "quoi", "faire", "le", "la", "les", "un", "une", "des", "de", "du", "et", "en", "est", "pour", "sur", "dans", "que", "qui", "par", "au", "aux", "ce"]
 )
 
 
@@ -30,6 +30,9 @@ class Hit:
     chunk: Chunk
     score: float
     coverage: float = 1.0  # share of the question's distinct words found in the chunk
+
+
+NEGATIONS = frozenset(["not", "no", "never"])
 
 
 class BM25Index:
@@ -53,6 +56,9 @@ class BM25Index:
         hits = []
         for i, tf in enumerate(self._tf):
             score = 0.0
+            # A negated question must not be answered by a passage that never says the negation.
+            if any(t not in tf for t in distinct & NEGATIONS):
+                continue
             matched = sum(1 for t in distinct if tf.get(t, 0))
             if not distinct or matched / len(distinct) < min_coverage:
                 continue
